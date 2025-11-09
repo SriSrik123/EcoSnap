@@ -1,0 +1,307 @@
+Replit Build Prompt — EcoSnap (mobile + desktop / responsive web / PWA)
+
+Project goal: Build EcoSnap, a polished cross-platform mobile + desktop web app (responsive PWA) that gamifies discovery and reporting of plants and pollution. It must include all features described below exactly as specified, be visually modern (Tailwind), support light/dark mode, use Google Maps for geolocation/pinning, use Gemini (via API key) for image analysis and recommendation/filtering, and provide instant leaderboard updates. Do not remove or omit any of the user’s requirements.
+
+UX / UI Requirements (must-follow)
+
+Support mobile apps and desktop (responsive web / PWA). UI should be excellent on phones and wide desktop screens.
+
+Two visual themes: Light mode and Dark mode — user toggle persists in profile.
+
+The app must visually differentiate pollution (gray) and plants (green) areas in the UI:
+
+For report creation screen and feed cards, use gray palette for pollution posts and green palette for plant posts. (e.g., pollution cards: gray border/background, plant cards: green border/background).
+
+Side tab bar (left side on desktop, slide-out on mobile) — make it modern and unique (recommend: frosted glass effect, 2xl rounded icons, animated hover states, subtle motion). Tabs: Home (FYP), Map (Public Map), Report (camera/upload), EcoDex (your plants), Leaderboard, Notifications, Profile, Settings.
+
+Report UI:
+
+Must facilitate image upload OR taking an image with device camera.
+
+Must include a slider to report the severity of this (0–100 or 1–5). Slider visually tied to gray/green mode depending on classification: if “pollution” selected, slider theme is gray; if “plant” selected, slider theme is green.
+
+Allow classification based on whether it was pollution or not: a toggle or automatic classification after image analysis (see AI flow). User can override classification manually before final submit.
+
+After uploading image and choosing severity with slider (and optional manual classification), call the AI to perform image analysis (prefer Gemini). AI may add additional details (type, severity suggestion, species name, native/invasive, rarity).
+
+Geolocation input options for each upload:
+
+Option A: auto-detect current GPS coordinates and pre-fill.
+
+Option B: allow user to input geographical coordinates manually.
+
+Option C: allow user to drop & drag a pin on an embedded Google Map (maps widget) to set the precise location (pin drop must support touch).
+
+Save the chosen geographical data with each image upload.
+
+Public Map Page:
+
+Shows pins for all public uploads.
+
+Pollutions displayed in shades of gray, plants displayed in shades of green. Severity/rarity encoded by pin size or hue.
+
+Pins must show preview card modal on click with image, uploader, trust_score, time, verify button(s).
+
+Nearby users should be able to validate or invalidate a person’s claim for that location (two buttons: Validate / Invalidate). This triggers a real-time update to the report’s status and updates scores instantly.
+
+Realtime behavior:
+
+After an upload, the uploader’s leaderboard and local feed must update instantly (no page reload). Use WebSockets or Firebase Realtime / Firestore with real-time listeners.
+
+When another user validates/invalidates, the report’s trust_score, verification status, and both users’ EcoPoints update in real time.
+
+FYP (For You Page):
+
+A scrollable feed similar to Instagram that surfaces uploads near the user.
+
+Feed supports like and comment functionality.
+
+Feed prioritization uses AI (Gemini) to filter and suggest content relevant to user location and interest.
+
+FYP shows banner at top with local events (wildfires, AQI, pollen) — see Alerts section.
+
+UI polish:
+
+Use Tailwind CSS (or Tailwind-like utility classes). Provide a clean design system: spacing, font scale, rounded corners, soft shadows, p-2 minimum.
+
+Use subtle animations (Framer Motion or CSS transitions) for microinteractions (pin drops, sidebar open/close, badge unlock).
+
+Provide high-contrast accessibility and keyboard navigation for desktop.
+
+Upload flow acceptance:
+
+User uploads/takes photo → chooses slider severity → optional pin drop or coords input → AI analysis runs → user edits auto-filled fields → user submits → leaderboards & map update instantly.
+
+Mandatory AI Integration (Gemini preferred)
+
+Use Gemini for:
+
+Image analysis: classify as pollution vs plant; for pollution, identify type (plastic, oil, litter, deforestation, etc.) and suggest severity. For plants, identify species (common name, scientific name if available), detect native vs invasive, and estimate rarity (common → mythic).
+
+Recommendation & filtering for FYP: embeddings/relevance ranking to prioritize nearby or interest-matched posts.
+
+Verification assistance: when a verifier goes to validate, Gemini should analyze the verifying image and compare via similarity to prior image, and provide a confidence score to help compute trust_score.
+
+The code should accept a Gemini API key and include clear functions that:
+
+Send image + metadata for analysis and parse structured JSON response (type, severity_suggestion, species_name, rarity, invasive_flag, suggested_tags, confidence).
+
+Generate embeddings of posts for similarity search and feed ranking.
+
+Provide fallback to OpenAI or another vision model if Gemini unavailable.
+
+AI result used to auto-fill fields but user must have final edit control.
+
+Do not remove user slider choice — AI may suggest severity but user choice persists and is recorded.
+
+Data & Scoring Rules
+
+Data saved with each upload: id, uploader_id, image_url, classification (pollution|plant), user_severity (slider), ai_suggested_severity, pollution_type or species_name, rarity, native_status, lat, lng, timestamp, trust_score, verified_by (array with verifier ids & results), likes[], comments[].
+
+Trust scoring:
+
+Initial trust_score from AI verification (0–1).
+
+Matched/validated by other local users increases trust_score; invalidations decrease it.
+
+Duplicate detection reduces trust_score.
+
+Reports with trust_score below threshold (e.g. 0.3) are hidden from public map until manually verified.
+
+Points:
+
+Pollution report = 20 points (base)
+
+Plant documentation = 10–100 pts based on rarity (mapping: common 10, uncommon 25, rare 50, legendary 75, mythic 100)
+
+Verification (validating another’s report) = 15 pts
+
+Bonus for mutual verification (if both uploaders/validators corroborate) = extra 10 pts each
+
+Points update instantly after actions.
+
+Leaderboard:
+
+Global, Regional (by city), Friends-only.
+
+Leaderboard data updates in real-time when points change.
+
+Maps & Geolocation
+
+Google Maps API for displaying maps, pin dropping, and reverse geocoding.
+
+Provide both numeric coordinate input and draggable pin.
+
+Map must have filters: show only pollution, only plants, severity thresholds, date range.
+
+Public Map must be accessible as a separate page in the side tab bar.
+
+Backend / APIs
+
+Provide a Node.js + Express backend (or serverless functions) with endpoints and worker functions. Must be deployable on Replit.
+
+Core Endpoints:
+
+POST /api/auth/signup — create user (Firebase/Email/Google)
+
+POST /api/auth/login
+
+POST /api/upload/image — image upload endpoint; store images (Firebase Storage or S3) and return URL
+
+POST /api/report/pollution — body: image_url, user_severity, lat, lng, metadata → triggers AI analysis + verification agent.
+
+POST /api/report/plant — body: image_url, user_severity, lat, lng, metadata → triggers AI analysis.
+
+GET /api/map?bbox=...&filters=... — returns pins in bounding box
+
+POST /api/verify — body: report_id, verifier_id, result(validate/invalidate), image_url(optional) → update trust_score and award points
+
+GET /api/leaderboard?region=... — return latest leaderboard
+
+GET /api/fyp — returns personalized feed (uses embeddings + Gemini)
+
+GET /api/alerts — fetch local events (OpenWeather/AQICN/NASA)
+
+POST /api/comments — add comment to post
+
+POST /api/like — like a post
+
+Background Workers / Functions:
+
+ai/analyze-image — calls Gemini for image analysis; returns structured JSON
+
+ai/compare-embeddings — compute similarity to detect duplicates
+
+realtime/notify — push real-time notifications for nearby users (websockets / Firebase Cloud Messaging)
+
+compute/trust-score — compute new trust_score when verification events occur
+
+Realtime:
+
+Implement real-time updates via WebSockets (socket.io) or Firestore listeners. Real-time must push updates for new pins, verification outcomes, and leaderboard changes.
+
+Database Schema (NoSQL recommended: Firestore / MongoDB)
+
+users { id, username, email, avatar, points, badges[], location {lat,lng}, theme_pref, follows[] }
+
+posts { id, user_id, image_url, classification, user_severity, ai_severity, ai_tags, species_name, rarity, native_status, lat,lng, timestamp, trust_score, verified_by[], likes[], comments[] }
+
+verifications { id, post_id, verifier_id, result, image_url, timestamp }
+
+leaderboards { region, top_users[] }
+
+alerts { region, type, data, timestamp }
+
+Frontend Components (React + Tailwind recommended)
+
+Pages & components:
+
+Sidebar (modern unique tab bar)
+
+Home/FYP (feed component with infinite scroll; like/comment buttons)
+
+ReportModal (camera, upload, slider, classification toggle, pin drop widget, submit)
+
+MapPage (public map with filters and pin info modal)
+
+EcoDex (user’s plant collection)
+
+Leaderboards
+
+Profile
+
+Notifications
+
+Settings (theme toggle, API keys, privacy)
+
+AlertsBanner (top of feed)
+
+PostCard (reusable for FYP & map modal; displays gray/green styling based on classification)
+
+UX details:
+
+Use responsive grid layout for desktop.
+
+Use Framer Motion for subtle animations.
+
+Tailwind utility classes with a design token system (colors for pollution gray and plant green, spacing scale).
+
+Visual / Styling Guidelines
+
+Pollution gray: neutral slate/gray palettes (use 2–3 shades for depth).
+
+Plant green: fresh green palette with accent and hover tints.
+
+Buttons: rounded 2xl, soft shadow, p-2
+
+Cards: 2xl rounded, subtle inner padding, image cover top, metadata below.
+
+Accessibility: minimum color contrast, font-size scale, alt text for images.
+
+Alerts & Integration
+
+Pull Alerts from OpenWeather, AQICN, NASA FIRMS (or equivalent) and show in banner.
+
+AI can suggest to the user “help verify X reports near you” based on alerts.
+
+Security & Privacy
+
+Obtain explicit consent before geotagging / making posts public.
+
+Sanitize EXIF metadata unless coordinates are explicitly saved by user.
+
+Rate-limit uploads and verification actions to prevent abuse.
+
+Store API keys securely (Replit secrets/environment variables).
+
+Deployment & DevFlow
+
+Repo should be set up with:
+
+frontend/ (React + Tailwind)
+
+backend/ (Node/Express or serverless functions)
+
+workers/ (ai functions)
+
+README.md with local dev and Replit deployment steps
+
+Include CI (simple test scripts) and sample .env.example for required keys: GOOGLE_MAPS_API_KEY, GEMINI_API_KEY, FIREBASE_CONFIG or MONGO_URI, STORAGE_BUCKET.
+
+Provide seed data scripts for sample posts (plants & pollution) for testing.
+
+Acceptance Criteria / QA Checklist
+
+Responsive UI on mobile and desktop; side tab bar works and is visually modern.
+
+Upload flow: camera or upload → slider severity → pin drop or coordinates input → AI analysis (Gemini) populates fields → user edits → submit → immediate map & leaderboard update.
+
+Color-coded UI items: pollution (gray) and plants (green) everywhere they appear.
+
+Public Map with pins; clicking a pin shows details and verify buttons; verification actions update trust_score & points real-time.
+
+FYP feed uses Gemini to rank suggestions, supports like & comment.
+
+Leaderboard updates instantly after uploads or verification events.
+
+All images and geo data saved with each post; allow manual entry of coordinates.
+
+Alerts banner shows environmental events.
+
+Security: EXIF handling, consent, rate limiting.
+
+Backend endpoints exist and documented in README; app deploys on Replit with provided instructions.
+
+Extra Notes / Features to include (you asked for everything — add these)
+
+Real-time notifications for nearby verification prompts (Google Maps-style prompt) when a user is near a report.
+
+Mutual verification bonus points when a second user confirms an uploader’s report.
+
+Ensure that AI suggestions do not overwrite the user’s slider input — store both.
+
+On the map, show cluster markers for dense areas; clicking clusters drills down.
+
+Provide a simple admin view (optionally hidden) to review low-trust posts manually (not a moderator system; just an admin tool).
+
+Offer exportable CSV of region reports for researchers.

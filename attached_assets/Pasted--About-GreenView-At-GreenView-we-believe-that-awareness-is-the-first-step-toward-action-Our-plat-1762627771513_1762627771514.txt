@@ -1,0 +1,29 @@
+🌿 About GreenView
+At GreenView, we believe that awareness is the first step toward action. Our platform empowers people to capture, analyze, and map environmental issues — from littered streets to polluted waterways — turning everyday observations into real environmental data.
+By combining AI-powered image analysis and location tagging, GreenView helps communities visualize pollution hotspots, track improvements, and spark conversations that lead to cleaner, healthier cities.
+Our mission is simple:
+Turn awareness into impact — one photo at a time.
+👥 Meet the Team
+Driven by a shared passion for environmental awareness and sustainability, our team is committed to using technology to make a tangible difference in the world around us. We’re a group of Computer Science sophomores from Drexel University who came together to design GreenView — a platform that empowers communities to take action through data, collaboration, and innovation.
+Neven Zurcher — Financial Expert
+LinkedIn
+Financial expert who researched financial efforts to improve sustainability, exploring how data-driven insights and economic initiatives can help align environmental responsibility with long-term growth.
+Srinarayan Srikanth — Full-Stack Developer
+LinkedIn
+Full-stack developer currently on Co-op at Comcast, with a passion for scalable backend systems, cloud architecture, and impactful tech for sustainability.
+Soham Deshmukh — Data Analytics Expert
+LinkedIn
+Data analytics expert interested in leveraging machine learning and computer vision to uncover environmental insights from user-generated images.
+🌎 Our Vision
+From Philadelphia to cities around the world, we see the same challenges — litter, air pollution, water contamination — but also the same potential for community-driven change.
+GreenView bridges people, data, and awareness to build a more sustainable future together.
+Would you like me to format this for a responsive website section next (with simple HTML/CSS or Angular markup)? It would look great on your Devpost or landing page.
+You said:
+create an elevator pitch for the project
+ChatGPT said:
+Here’s a tight, compelling elevator pitch for GreenView — perfect for judges, networking, or your presentation intro (about 30–45 seconds):
+🎤 GreenView — Elevator Pitch
+Every day, millions of people see pollution in their neighborhoods — litter on sidewalks, smog in the air, or polluted rivers — but there’s no easy way to measure or share what they see.
+GreenView turns those moments into impact. It’s a social platform that lets users upload photos of environmental issues, which are then analyzed with AI to identify pollution types — like littering, water contamination, or air pollution — and mapped by location.
+Our mission is to increase environmental awareness and empower communities to take data-driven action for a cleaner planet.
+Whether it’s Philadelphia or Mumbai, GreenView helps people see the problem — and be part of the solution. 🌍
